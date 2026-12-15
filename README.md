@@ -18,10 +18,13 @@ verification CLI. The same core runs three ways:
 > **Verification status (2026-12-16):** native CTest passes (1/1), the Python
 > suite passes (54 tests) and the verifier passes 5/5 scenarios on a Windows
 > host. `qnx_rt_daemon` **builds with the real QNX SDP 8.0.6 `qcc`** for aarch64le
-> and x86_64 with zero warnings: logs, checksums and repeat steps are in
-> [`docs/evidence/QNX_BUILD.md`](docs/evidence/QNX_BUILD.md). Running it on a QNX
-> target (QEMU boot, Pi 5) is **not verified** unless `docs/evidence/QNX_RUN.md`
-> exists. See `SUBMISSION.md`.
+> and x86_64 with zero warnings
+> ([`docs/evidence/QNX_BUILD.md`](docs/evidence/QNX_BUILD.md)) and **runs on QNX 8.0
+> (x86_64, under QEMU emulation)**: the self-test passes, the control loop reaches
+> `ACTIVE`, a setpoint sent over the `servort` RPC channel is followed, and a provoked
+> deadline overrun latches `FAULT_SAFE_BRAKE` with torque 0.0
+> ([`docs/evidence/QNX_RUN.md`](docs/evidence/QNX_RUN.md)). **Not verified:** timing on
+> real hardware, and the aarch64le / Raspberry Pi 5 run. See `SUBMISSION.md`.
 
 ## Evidence of QNX use (for reviewers)
 
@@ -103,7 +106,7 @@ uv run qnx-servort analyze-trace trace.json
 ```bash
 source ~/qnx800/qnxsdp-env.sh          # QNX SDP 8.0
 ./native/scripts/build_qnx8.sh         # qcc aarch64le (Pi 5) + x86_64 (QEMU)
-QEMU_IMAGE_DIR=~/qnx800-qemu ./native/scripts/run_qemu.sh   # boot, scp, --selftest
+QNX_IMAGE_DIR=~/qnx800/images/qemu/qemu/output ./native/scripts/run_qemu.sh   # boots the image; see docs/evidence/QNX_RUN.md
 # or without CMake: make -C native -f Makefile.qnx all
 ```
 
@@ -111,8 +114,10 @@ QEMU_IMAGE_DIR=~/qnx800-qemu ./native/scripts/run_qemu.sh   # boot, scp, --selft
 full Python suite (ruff, pyright strict, pytest, `uv build`) ran locally on
 Windows. The QNX `qcc` cross-compile **was run against SDP 8.0.6** for aarch64le
 and x86_64 (direct `qcc`, `Makefile.qnx` and the CMake toolchain all build; see
-`docs/evidence/QNX_BUILD.md`). The QEMU boot and Pi 5 deployment are
-**not verified**; the exact steps are in `native/scripts/` and `HUMAN_WORK_LIST.md`.
+`docs/evidence/QNX_BUILD.md`). The daemon was **booted and run on QNX 8.0 under
+QEMU** (x86_64; transcript in `docs/evidence/QNX_RUN.md`, driven by the harness in
+`docs/evidence/qemu-harness/`). The Raspberry Pi 5 deployment and real-hardware timing
+are **not verified**; the steps are in `native/scripts/` and `HUMAN_WORK_LIST.md`.
 
 ## Commands
 

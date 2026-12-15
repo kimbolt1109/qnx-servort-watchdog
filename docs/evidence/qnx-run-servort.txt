@@ -1,0 +1,56 @@
+$ uname -a
+QNX qnxqemu 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[rc=0]
+$ cp /proc/boot/qnx_rt_daemon /proc/boot/servort_ctl /tmp/ && chmod +x /tmp/qnx_rt_daemon /tmp/servort_ctl && echo copied
+copied
+[rc=0]
+$ /tmp/qnx_rt_daemon --selftest
+selftest: PASS theta=1.008189 rad error=0.008189 rad
+[rc=0]
+$ /tmp/qnx_rt_daemon & echo started $!
+[1] 765968
+started 765968
+[rc=0]
+$ sleep 1; /tmp/servort_ctl status
+status=0 theta_rad=1.002827 torque_nm=2.000000 state=ACTIVE
+[rc=0]
+$ sleep 1; /tmp/servort_ctl status
+status=0 theta_rad=1.002879 torque_nm=-1.000000 state=ACTIVE
+[rc=0]
+$ sleep 1; /tmp/servort_ctl status
+status=0 theta_rad=1.003662 torque_nm=0.000000 state=ACTIVE
+[rc=0]
+$ sleep 1; /tmp/servort_ctl status
+status=0 theta_rad=1.000835 torque_nm=2.000000 state=ACTIVE
+[rc=0]
+$ /tmp/servort_ctl target 0.5
+status=0 theta_rad=1.000539 torque_nm=2.000000 state=ACTIVE
+[rc=0]
+$ sleep 2; /tmp/servort_ctl status
+status=0 theta_rad=0.491149 torque_nm=-1.000000 state=ACTIVE
+[rc=0]
+$ pidin -p qnx_rt_daemon 2>&1 | head -6
+     pid tid name                         prio STATE          Blocked                     
+  765968   1 tmp/qnx_rt_daemon             10r JOIN           2                           
+  765968   2 tmp/qnx_rt_daemon             50f RECEIVE        1                           
+  765968   3 tmp/qnx_rt_daemon             10f RECEIVE        2                           
+[rc=0]
+$ on -p 60f ksh -c 'i=0; while [ $i -lt 4000 ]; do i=$((i+1)); done'; echo hog done
+hog done
+[rc=0]
+$ /tmp/servort_ctl status
+status=0 theta_rad=0.539835 torque_nm=0.000000 state=FAULT_SAFE_BRAKE
+[rc=0]
+$ /tmp/servort_ctl target 1.0; sleep 1; /tmp/servort_ctl status
+status=0 theta_rad=0.541081 torque_nm=0.000000 state=FAULT_SAFE_BRAKE
+status=0 theta_rad=0.541282 torque_nm=0.000000 state=FAULT_SAFE_BRAKE
+[rc=0]
+$ slog2info 2>&1 | grep -i servort | tail -6; true
+Dec 15 16:38:57.725                 servort.757776        servort_audit*     0  servort: selftest PASS error=0.008189 rad
+Dec 15 16:39:00.439                 servort.765968        servort_audit*     0  servort: daemon armed, chid=1 target=1.000 rad
+Dec 15 16:39:12.062                 servort.765968        servort_audit      0  servort: FAULT_SAFE_BRAKE fault_code=1 theta=0.492857 torque=0.0
+[rc=0]
+$ /tmp/servort_ctl shutdown; sleep 1; pidin -p qnx_rt_daemon 2>&1 | head -3; true
+status=0 theta_rad=0.541308 torque_nm=0.000000 state=FAULT_SAFE_BRAKE
+     pid tid name                         prio STATE          Blocked                     
+[rc=0]

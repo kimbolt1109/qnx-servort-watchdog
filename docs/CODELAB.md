@@ -214,8 +214,9 @@ QEMU_IMAGE_DIR=~/qnx800-qemu bash native/scripts/run_qemu.sh
 ```
 
 **Truthful status:** the daemon cross-compiles with QNX SDP 8.0.6 for aarch64le
-and x86_64 (`docs/evidence/QNX_BUILD.md`). The QEMU boot and the Pi 5 run in this
-part are *not verified on the author's machine*; Parts 0–5 all ran locally.
+and x86_64 (`docs/evidence/QNX_BUILD.md`) and runs on QNX 8.0 under QEMU
+(`docs/evidence/QNX_RUN.md`, via a rebuilt boot image rather than the ssh flow above).
+The Pi 5 run is *not verified*; Parts 0–5 all ran locally.
 
 ## Exercises
 

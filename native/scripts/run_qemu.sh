@@ -1,50 +1,41 @@
 #!/usr/bin/env bash
-# Exact reproducible QNX Everywhere QEMU boot, deploy and smoke-test steps for
-# the x86_64 servort daemon. Requires the QNX 8.0 QEMU image from QNX Everywhere
-# (https://www.qnx.com/getqnx) and qemu-system-x86_64 on the host.
+# Boot the QNX SDP 8.0 "Quick Start Target Image for QEMU" (x86_64) for the ServoRT daemon.
 #
-#   QEMU_IMAGE_DIR=~/qnx800-qemu ./scripts/run_qemu.sh
+# The image is installed by QNX Software Center under <sdp>/images/qemu and unpacked with its
+# unpack_qemu_image.sh. Its layout is output/ifs.bin (multiboot boot image) plus output/disk-qemu
+# (raw MBR disk with an IDE controller and a virtio network card), and it boots with -kernel.
 #
-# NOTE: unverified locally (no QNX SDP 8.0 / QEMU image on this machine);
-# tracked in HUMAN_WORK_LIST.md.
+# Status: the boot recipe below is the one verified on 2026-12-16, on a Windows host with QEMU 11.1
+# (docs/evidence/QNX_RUN.md; the harness in docs/evidence/qemu-harness/ drives it). This bash
+# script itself has not been run on Linux or macOS. The serial console asks for a login; copying
+# the daemon in with scp needs the ssh key or password of the image you built, which this
+# repository does not contain.
+#
+#   QNX_IMAGE_DIR=~/qnx800/images/qemu/qemu/output ./scripts/run_qemu.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-QEMU_IMAGE_DIR="${QEMU_IMAGE_DIR:-$HOME/qnx800-qemu}"
-QEMU_IMAGE="${QEMU_IMAGE_DIR}/qnx8-qemu.img"
+IMAGE_DIR="${QNX_IMAGE_DIR:-$HOME/qnx800/images/qemu/qemu/output}"
 SSH_PORT="${SSH_PORT:-2222}"
 DAEMON=build/qnx8-x86_64/qnx_rt_daemon
 
-[ -f "${QEMU_IMAGE}" ] || { echo "missing QEMU image: ${QEMU_IMAGE}" >&2; exit 1; }
-[ -x "${DAEMON}" ] || { echo "build first: ./scripts/build_qnx8.sh" >&2; exit 1; }
+[ -f "${IMAGE_DIR}/ifs.bin" ] && [ -f "${IMAGE_DIR}/disk-qemu" ] || {
+    echo "missing ${IMAGE_DIR}/ifs.bin or disk-qemu: install the Quick Start Target Image for QEMU first" >&2
+    exit 1
+}
+[ -x "${DAEMON}" ] || { echo "build first: ./native/scripts/build_qnx8.sh x86_64 (or docs/evidence/build_qnx8.cmd on Windows)" >&2; exit 1; }
 
-# 1. Boot the QNX Everywhere QEMU image (headless, ssh forwarded to :2222).
-#    If the image ships its own runqemu.sh, prefer it; the manual command below
-#    is the equivalent reproducible invocation.
-qemu-system-x86_64 \
-    -m 2048 -smp 2 \
-    -drive "file=${QEMU_IMAGE},format=raw,if=virtio" \
-    -netdev "user,id=n0,hostfwd=tcp::${SSH_PORT}-:22" \
-    -device virtio-net-pci,netdev=n0 \
-    -serial mon:stdio -display none &
-QEMU_PID=$!
-trap 'kill ${QEMU_PID} 2>/dev/null || true' EXIT
+# Work on a copy-on-write overlay so the installed image stays pristine.
+OVERLAY="$(mktemp -d)/overlay.qcow2"
+qemu-img create -f qcow2 -b "${IMAGE_DIR}/disk-qemu" -F raw "${OVERLAY}" 48G >/dev/null
 
-# 2. Wait for the QNX sshd to accept connections.
-for _ in $(seq 1 60); do
-    if ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=no \
-           -o ConnectTimeout=2 root@localhost true 2>/dev/null; then
-        break
-    fi
-    sleep 2
-done
-
-# 3. Deploy the daemon.
-scp -P "${SSH_PORT}" -o StrictHostKeyChecking=no \
-    "${DAEMON}" root@localhost:/tmp/qnx_rt_daemon
-
-# 4. Smoke-test: deterministic 1 s step-response selftest on the QNX target.
-ssh -p "${SSH_PORT}" -o StrictHostKeyChecking=no \
-    root@localhost "chmod +x /tmp/qnx_rt_daemon && /tmp/qnx_rt_daemon --selftest"
-
-echo "QEMU smoke test complete."
+echo "Booting QNX 8.0; the serial console is this terminal (leave QEMU with Ctrl-a x)."
+echo "Then copy and run the daemon, for example:"
+echo "  scp -P ${SSH_PORT} ${DAEMON} <user>@localhost:/tmp/ && ssh -p ${SSH_PORT} <user>@localhost /tmp/qnx_rt_daemon --selftest"
+echo "Software emulation cannot hold the 1 kHz deadline: boot with -smp 1 -icount shift=1,sleep=off"
+echo "(deterministic virtual time) to see the control loop run; see docs/evidence/QNX_RUN.md."
+exec qemu-system-x86_64 -machine pc -m 1536 ${QEMU_CPU_ARGS:--smp 1 -icount shift=1,sleep=off} \
+    -kernel "${IMAGE_DIR}/ifs.bin" \
+    -drive "file=${OVERLAY},if=ide,format=qcow2" \
+    -netdev "user,id=n0,hostfwd=tcp::${SSH_PORT}-:22" -device virtio-net-pci,netdev=n0 \
+    -serial mon:stdio -nographic

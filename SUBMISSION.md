@@ -27,8 +27,10 @@ human presses submit.
     `slog2f` fault audit. The daemon **builds with the real QNX SDP 8.0.6
     `qcc`** for aarch64le and x86_64 with zero warnings (direct `qcc`,
     `Makefile.qnx` and the CMake toolchain; logs and checksums in
-    `docs/evidence/QNX_BUILD.md`). Running it on a QNX target is **not
-    verified** unless `docs/evidence/QNX_RUN.md` exists.
+    `docs/evidence/QNX_BUILD.md`) and **runs on QNX 8.0 under QEMU** (x86_64:
+    self-test PASS, `ACTIVE` control loop, setpoint over the `servort` RPC channel,
+    provoked deadline overrun latches `FAULT_SAFE_BRAKE`; transcript in
+    `docs/evidence/QNX_RUN.md`). Not verified: real-hardware timing and the Pi 5 run.
 
 ## Devpost form mapping (judging criteria)
 
@@ -38,8 +40,9 @@ human presses submit.
   `uv run ruff check .` exit 0, `uv run ruff format --check .` exit 0,
   `uv run pyright` 0 errors, `uv run pytest -q` 54 passed, `uv build` exit 0,
   native CTest (`servort_core_tests`) 1/1 passed on the existing MSVC build.
-  The QNX 8.0 daemon cross-compile is done (`docs/evidence/QNX_BUILD.md`); the
-  QEMU/Pi 5 run (`HUMAN_WORK_LIST.md` sections 2–3) is not claimed.
+  The QNX 8.0 daemon cross-compile and the QEMU run are done
+  (`docs/evidence/QNX_BUILD.md`, `docs/evidence/QNX_RUN.md`); the Pi 5 run
+  (`HUMAN_WORK_LIST.md` section 3) is not claimed.
 - Design: one deterministic core, three front-ends (host simulator, Python
   verifier, QNX daemon); scenario-identity dispatch in the verifier means a
   watchdog that never brakes, or a healthy run that spuriously brakes, FAILs
@@ -69,9 +72,9 @@ human presses submit.
    `docs/CODELAB.md` and `native/platform/qnx8/qnx_rt_daemon.cpp`.
 3. QNX SDP 8.0.6 (free non-commercial licence via a myQNX account) was
    installed and the cross-compile is done and committed
-   (`docs/evidence/QNX_BUILD.md`). Remaining: section 2 of
-   `HUMAN_WORK_LIST.md` (QEMU `--selftest` PASS) or section 3 (Pi 5). Until
-   that actually runs, describe it as pending.
+   (`docs/evidence/QNX_BUILD.md`) and run under QEMU
+   (`docs/evidence/QNX_RUN.md`). Remaining: section 3 of `HUMAN_WORK_LIST.md`
+   (Pi 5). Until that actually runs, describe it as pending.
 4. Record the video (under 2:50) following `docs/DEMO_SCRIPT.md`; upload it
    to YouTube as **Public** (the rules say "publicly visible on YouTube";
    do not use Unlisted) and paste the URL.

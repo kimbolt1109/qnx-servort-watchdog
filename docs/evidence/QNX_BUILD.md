@@ -31,6 +31,8 @@ Two other documented routes also build against the same SDK: `make -f Makefile.q
 (`native/cmake/qnx8-toolchain.cmake`, `-DQNX_ARCH=x86_64`; the aarch64le CMake configuration was
 not run separately).
 
+`servort_ctl`, a small client for the daemon's RPC channel, builds with the same flags and no warnings.
+
 ## Repeat it
 
 ```bat
@@ -63,7 +65,7 @@ The daemon source itself needed no change.
 
 - Proven: the daemon source is valid for the QNX 8.0.6 headers and libraries and links for both
   architectures.
-- Not proven by this page: behaviour on a QNX target. The runtime evidence, if any, is recorded in
-  `QNX_RUN.md` next to this file; if that file does not exist, the daemon has not been run on QNX.
+- Not proven by this page: behaviour on a QNX target. That is recorded in `QNX_RUN.md` next to this
+  file (x86_64 under QEMU). The aarch64le build has not been run.
 - The control-loop numbers in the README (jitter, deadline) come from the host simulator, not
   from QNX hardware.

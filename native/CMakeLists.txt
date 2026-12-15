@@ -39,4 +39,6 @@ add_test(NAME servort_core_tests COMMAND test_servort)
 if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
     add_executable(qnx_rt_daemon platform/qnx8/qnx_rt_daemon.cpp)
     target_link_libraries(qnx_rt_daemon PRIVATE servort_core slog2)
+    # Command-line client for the daemon's name_attach("servort") RPC channel.
+    add_executable(servort_ctl platform/qnx8/servort_ctl.cpp)
 endif()

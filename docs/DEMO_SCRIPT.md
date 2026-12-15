@@ -79,11 +79,11 @@ Narration (only if recorded): "The same core as a QNX 8.0 daemon:
 fixed-priority pulse channel, 1 kHz / 200 Hz / 50 Hz timer pulses,
 priority-separated setpoint RPC, `slog2f` fault audit (`slog2info`)."
 
-If the QEMU and Pi 5 beats have not run, end instead at 1:50 with: "The QNX
-daemon in `native/platform/qnx8/qnx_rt_daemon.cpp` **builds with the QNX SDP
-8.0.6 compiler** for aarch64le and x86_64 (`docs/evidence/QNX_BUILD.md`), but it
-has **not been run on a QNX target** — the QEMU and Pi 5 steps are in
-`HUMAN_WORK_LIST.md`."
+If the Pi 5 beat has not run, end with: "The QNX daemon in
+`native/platform/qnx8/qnx_rt_daemon.cpp` **builds with the QNX SDP 8.0.6 compiler**
+for aarch64le and x86_64 and **runs on QNX 8.0 under QEMU**
+(`docs/evidence/QNX_BUILD.md`, `docs/evidence/QNX_RUN.md`). It has **not been run on
+real hardware** — the Raspberry Pi 5 steps are in `HUMAN_WORK_LIST.md`."
 
 ## 2:40–3:00 — close
 

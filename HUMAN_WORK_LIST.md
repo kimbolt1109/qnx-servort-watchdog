@@ -1,8 +1,8 @@
 # HUMAN_WORK_LIST — steps that need hardware, licenses, or accounts
 
-Sections 2 and 3 are blocked on resources this machine does not have. The
-code/scripts are ready; each item lists exact resolution steps. Section 1 was
-completed on 2026-12-16.
+Section 3 is blocked on hardware this machine does not have. The code/scripts are
+ready; each item lists exact resolution steps. Sections 1 and 2 were completed on
+2026-12-16 (x86_64 only for section 2).
 
 ## 1. QNX SDP 8.0 `qcc` cross-compile (aarch64le + x86_64) — DONE 2026-12-16
 
@@ -30,7 +30,13 @@ and both test suites also ran locally.
    - If `slog2info` shows no `servort:` lines, `slog2f(NULL, ...)` has no default
      buffer: add `slog2_register(...)` + `slog2_set_default_buffer(...)` in `main()`.
 
-## 2. QNX Everywhere QEMU boot + smoke test — UNVERIFIED locally
+## 2. QNX Everywhere QEMU boot + smoke test — DONE 2026-12-16 (x86_64, under QEMU)
+
+The daemon was booted and run on QNX 8.0 under QEMU: self-test PASS, control loop `ACTIVE`,
+setpoint RPC, and a provoked fault that latches `FAULT_SAFE_BRAKE`. The transcript and the
+harness that produced it are in `docs/evidence/QNX_RUN.md` and `docs/evidence/qemu-harness/`.
+The steps below are the original manual recipe; `native/scripts/run_qemu.sh` now boots the
+image with the layout it really has.
 
 1. Download the QNX 8.0 QEMU image from QNX Everywhere into `~/qnx800-qemu/`
    (expected file: `qnx8-qemu.img`; adjust `QEMU_IMAGE` in

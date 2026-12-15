@@ -21,11 +21,15 @@ set RC_ARM=1
 if not exist build\qnx8-x86_64 mkdir build\qnx8-x86_64
 qcc -Vgcc_ntox86_64_cxx -std=gnu++17 -O2 -Wall -Wextra -Wpedantic -Icore %SRC% -lslog2 -o build\qnx8-x86_64\qnx_rt_daemon > "%LOGS%\build-x86_64.log" 2>&1
 set RC_X86=%errorlevel%
+qcc -Vgcc_ntox86_64_cxx -std=gnu++17 -O2 -Wall -Wextra -Wpedantic platform\qnx8\servort_ctl.cpp -o build\qnx8-x86_64\servort_ctl >> "%LOGS%\build-x86_64.log" 2>&1
+if errorlevel 1 set RC_X86=1
 if %RC_X86%==0 ntox86_64-readelf -h build\qnx8-x86_64\qnx_rt_daemon >> "%LOGS%\build-x86_64.log" 2>&1
 
 if not exist build\qnx8-aarch64le mkdir build\qnx8-aarch64le
 qcc -Vgcc_ntoaarch64le_cxx -std=gnu++17 -O2 -Wall -Wextra -Wpedantic -Icore %SRC% -lslog2 -o build\qnx8-aarch64le\qnx_rt_daemon > "%LOGS%\build-aarch64le.log" 2>&1
 set RC_ARM=%errorlevel%
+qcc -Vgcc_ntoaarch64le_cxx -std=gnu++17 -O2 -Wall -Wextra -Wpedantic platform\qnx8\servort_ctl.cpp -o build\qnx8-aarch64le\servort_ctl >> "%LOGS%\build-aarch64le.log" 2>&1
+if errorlevel 1 set RC_ARM=1
 if %RC_ARM%==0 ntoaarch64-readelf -h build\qnx8-aarch64le\qnx_rt_daemon >> "%LOGS%\build-aarch64le.log" 2>&1
 popd
 

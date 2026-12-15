@@ -28,12 +28,16 @@ aarch64le:
 	$(QCC) -Vgcc_ntoaarch64le $(WARNFLAGS) $(CPPFLAGS) \
 		$(CORE_SRC) $(DAEMON_SRC) -lslog2 \
 		-o build/qnx8-aarch64le/qnx_rt_daemon
+	$(QCC) -Vgcc_ntoaarch64le $(WARNFLAGS) $(CPPFLAGS) platform/qnx8/servort_ctl.cpp \
+		-o build/qnx8-aarch64le/servort_ctl
 
 x86_64:
 	mkdir -p build/qnx8-x86_64
 	$(QCC) -Vgcc_ntox86_64 $(WARNFLAGS) $(CPPFLAGS) \
 		$(CORE_SRC) $(DAEMON_SRC) -lslog2 \
 		-o build/qnx8-x86_64/qnx_rt_daemon
+	$(QCC) -Vgcc_ntox86_64 $(WARNFLAGS) $(CPPFLAGS) platform/qnx8/servort_ctl.cpp \
+		-o build/qnx8-x86_64/servort_ctl
 
 clean:
 	rm -rf build/qnx8-aarch64le build/qnx8-x86_64
