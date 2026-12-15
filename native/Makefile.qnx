@@ -10,12 +10,14 @@
 # The only extra library is -lslog2 for fault audit logging.
 # qcc treats input as C by default; -lang-c++ selects C++ mode and is needed
 # at link time for C++ exceptions/runtime (QNX 8.0 qcc reference).
+# -std=gnu++17, not -std=c++17: strict mode hides SIGEV_PULSE_INIT, clock_gettime and
+# CLOCK_MONOTONIC (verified against SDP 8.0.6). -lang-c++ prints a deprecation notice.
 
 QCC ?= qcc
 CORE_SRC := core/pid_controller.cpp core/safety_watchdog.cpp core/plant_model.cpp
 DAEMON_SRC := platform/qnx8/qnx_rt_daemon.cpp
 WARNFLAGS := -Wall -Wextra -Wpedantic
-CPPFLAGS := -lang-c++ -Icore -std=c++17 -O2
+CPPFLAGS := -lang-c++ -Icore -std=gnu++17 -O2
 
 .PHONY: all aarch64le x86_64 clean
 

@@ -24,13 +24,11 @@ human presses submit.
     `ConnectAttach(_NTO_SIDE_CHANNEL)` connection), separate
     `MsgReceivePulse` control channel and `name_attach("servort")`
     `MsgReceive`/`MsgReply` RPC channel, `SCHED_FIFO` priority split (50 vs 10),
-    `slog2f` fault audit. These are in code but **UNVERIFIED**: the daemon has
-    never been compiled with `qcc` (no SDP on the build machine); it was only
-    syntax-checked against stub headers (Gate #2, and again 2026-12-15 after
-    the slog2 and `-lang-c++` fixes: MSVC `/W4 /D__QNXNTO__` against stubs,
-    exit 0). If a real SDP build log is committed to `docs/evidence/`, replace
-    this paragraph with "builds with QNX SDP 8.0 qcc for aarch64le and x86_64
-    (log: docs/evidence/qcc-build.log)".
+    `slog2f` fault audit. The daemon **builds with the real QNX SDP 8.0.6
+    `qcc`** for aarch64le and x86_64 with zero warnings (direct `qcc`,
+    `Makefile.qnx` and the CMake toolchain; logs and checksums in
+    `docs/evidence/QNX_BUILD.md`). Running it on a QNX target is **not
+    verified** unless `docs/evidence/QNX_RUN.md` exists.
 
 ## Devpost form mapping (judging criteria)
 
@@ -40,8 +38,8 @@ human presses submit.
   `uv run ruff check .` exit 0, `uv run ruff format --check .` exit 0,
   `uv run pyright` 0 errors, `uv run pytest -q` 54 passed, `uv build` exit 0,
   native CTest (`servort_core_tests`) 1/1 passed on the existing MSVC build.
-  The QNX 8.0 daemon cross-compile/QEMU/Pi 5 run is a human step
-  (`HUMAN_WORK_LIST.md` sections 1–3) — do not claim it as done.
+  The QNX 8.0 daemon cross-compile is done (`docs/evidence/QNX_BUILD.md`); the
+  QEMU/Pi 5 run (`HUMAN_WORK_LIST.md` sections 2–3) is not claimed.
 - Design: one deterministic core, three front-ends (host simulator, Python
   verifier, QNX daemon); scenario-identity dispatch in the verifier means a
   watchdog that never brakes, or a healthy run that spuriously brakes, FAILs
@@ -69,20 +67,15 @@ human presses submit.
 2. Register on https://qnx.devpost.com/ and start the submission; tick the
    Codelab bonus and the Best Use of QNX-specific tech bonus, linking
    `docs/CODELAB.md` and `native/platform/qnx8/qnx_rt_daemon.cpp`.
-3. Install QNX SDP 8.0 (free non-commercial licence via a myQNX account),
-   then follow `HUMAN_WORK_LIST.md` section 1 exactly:
-   `source ~/qnx800/qnxsdp-env.sh` and `bash native/scripts/build_qnx8.sh`
-   (bash on the SDP host).
-   The two known first-compile checkpoints were applied in code on
-   2026-12-15 (`-lang-c++` in `Makefile.qnx`, `q++` in the toolchain file,
-   `slog2_register` + `slog2_set_default_buffer` in the daemon), still
-   unverified against real SDP headers. Then section 2 (QEMU `--selftest`
-   PASS) or section 3 (Pi 5). Until a beat actually runs, describe it as
-   pending.
+3. QNX SDP 8.0.6 (free non-commercial licence via a myQNX account) was
+   installed and the cross-compile is done and committed
+   (`docs/evidence/QNX_BUILD.md`). Remaining: section 2 of
+   `HUMAN_WORK_LIST.md` (QEMU `--selftest` PASS) or section 3 (Pi 5). Until
+   that actually runs, describe it as pending.
 4. Record the video (under 2:50) following `docs/DEMO_SCRIPT.md`; upload it
    to YouTube as **Public** (the rules say "publicly visible on YouTube";
    do not use Unlisted) and paste the URL.
 5. Paste into the form: repo URL, video URL, README introduction (including
-   its UNVERIFIED QNX status block), and the README Quickstart commands.
+   its verification-status block), and the README Quickstart commands.
 6. Submit before Tue 2026-12-15 14:00 ET. Community voting runs Jan 15–29
    2027; one vote per person, no vote manipulation.

@@ -15,12 +15,13 @@ verification CLI. The same core runs three ways:
    `MsgReceivePulse`/`MsgReceive`/`MsgReply` setpoint RPC, `SCHED_FIFO` priority
    separation, and `slog2f` fault audit logging.
 
-> **Verification status (re-run 2026-12-15, Windows/MSVC host):** native CTest
-> passes (1/1), the Python suite passes (54 tests) and the verifier passes 5/5
-> scenarios. The QNX `qcc` cross-compile, QEMU boot and Pi 5 run are
-> **UNVERIFIED** until a QNX SDP 8.0 build log is committed under
-> `docs/evidence/` — no QNX SDP 8.0 was installed on the build machine when
-> this was written. See `SUBMISSION.md`.
+> **Verification status (2026-12-16):** native CTest passes (1/1), the Python
+> suite passes (54 tests) and the verifier passes 5/5 scenarios on a Windows
+> host. `qnx_rt_daemon` **builds with the real QNX SDP 8.0.6 `qcc`** for aarch64le
+> and x86_64 with zero warnings: logs, checksums and repeat steps are in
+> [`docs/evidence/QNX_BUILD.md`](docs/evidence/QNX_BUILD.md). Running it on a QNX
+> target (QEMU boot, Pi 5) is **not verified** unless `docs/evidence/QNX_RUN.md`
+> exists. See `SUBMISSION.md`.
 
 ## Evidence of QNX use (for reviewers)
 
@@ -108,9 +109,10 @@ QEMU_IMAGE_DIR=~/qnx800-qemu ./native/scripts/run_qemu.sh   # boot, scp, --selft
 
 **Verification status (truthful):** the MSVC C++17 build + CTest suite and the
 full Python suite (ruff, pyright strict, pytest, `uv build`) ran locally on
-Windows. The QNX `qcc` cross-compile, QEMU boot, and Pi 5 deployment are
-**unverified locally** because QNX SDP 8.0 is not installed on this machine;
-exact reproducible steps are in `native/scripts/` and `HUMAN_WORK_LIST.md`.
+Windows. The QNX `qcc` cross-compile **was run against SDP 8.0.6** for aarch64le
+and x86_64 (direct `qcc`, `Makefile.qnx` and the CMake toolchain all build; see
+`docs/evidence/QNX_BUILD.md`). The QEMU boot and Pi 5 deployment are
+**not verified**; the exact steps are in `native/scripts/` and `HUMAN_WORK_LIST.md`.
 
 ## Commands
 

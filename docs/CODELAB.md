@@ -213,8 +213,9 @@ QEMU_IMAGE_DIR=~/qnx800-qemu bash native/scripts/run_qemu.sh
 # -> scp's the daemon and runs: /tmp/qnx_rt_daemon --selftest  => PASS
 ```
 
-**Truthful status:** this part is written but *unverified on the author's
-machine* (no QNX SDP 8.0 installed); Parts 0–5 all ran locally.
+**Truthful status:** the daemon cross-compiles with QNX SDP 8.0.6 for aarch64le
+and x86_64 (`docs/evidence/QNX_BUILD.md`). The QEMU boot and the Pi 5 run in this
+part are *not verified on the author's machine*; Parts 0–5 all ran locally.
 
 ## Exercises
 

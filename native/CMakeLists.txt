@@ -3,7 +3,13 @@ project(servort LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
+# QNX hides its extension APIs (SIGEV_PULSE_INIT, clock_gettime) from strict -std=c++17,
+# so the QNX build uses -std=gnu++17; host builds stay strict.
+if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+  set(CMAKE_CXX_EXTENSIONS ON)
+else()
+  set(CMAKE_CXX_EXTENSIONS OFF)
+endif()
 
 if(MSVC)
     add_compile_options(/W4)

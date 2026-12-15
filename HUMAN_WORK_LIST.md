@@ -1,12 +1,16 @@
 # HUMAN_WORK_LIST — steps that need hardware, licenses, or accounts
 
-Everything below is blocked on resources this machine does not have. The
-code/scripts are ready; each item lists exact resolution steps.
+Sections 2 and 3 are blocked on resources this machine does not have. The
+code/scripts are ready; each item lists exact resolution steps. Section 1 was
+completed on 2026-12-16.
 
-## 1. QNX SDP 8.0 `qcc` cross-compile (aarch64le + x86_64) — UNVERIFIED locally
+## 1. QNX SDP 8.0 `qcc` cross-compile (aarch64le + x86_64) — DONE 2026-12-16
 
-QNX SDP 8.0 is not installed here, so the QNX daemon and toolchain files have
-never been compiled. The MSVC host build and both test suites DID run locally.
+QNX SDP 8.0.6 was installed (free non-commercial licence) and the daemon compiles
+and links for both targets with zero warnings. Evidence, checksums and the three
+build routes (direct `qcc`, `Makefile.qnx`, CMake toolchain) are in
+`docs/evidence/QNX_BUILD.md`. The steps below reproduce it. The MSVC host build
+and both test suites also ran locally.
 
 1. Install QNX Software Development Platform 8.0 (license required) from
    https://www.qnx.com/getqnx (QNX Everywhere / evaluation license).
@@ -17,14 +21,12 @@ never been compiled. The MSVC host build and both test suites DID run locally.
    `native/build/qnx8-x86_64/qnx_rt_daemon` (QEMU) via
    `native/cmake/qnx8-toolchain.cmake`.
    Alternative without CMake: `make -C native -f Makefile.qnx all`.
-4. If `qcc` rejects any flag/API, fix `native/platform/qnx8/qnx_rt_daemon.cpp`
-   against the installed SDP headers — this file is the only unverified C++ TU.
-   It was reviewed against the documented Neutrino signatures and syntax-checked
-   against stub headers only (`SIGEV_PULSE_INIT(ev, coid, prio, code, value)` with a
-   `ConnectAttach` coid, `name_attach(dpp, path, flags)`, `TimerSettime` with
-   `struct _itimer`), never against the real SDP. Known checkpoints:
-   - If the link step reports unresolved C++ runtime symbols, add `-lang-c++`
-     (or call `q++`) in `native/Makefile.qnx` / the toolchain file.
+4. The daemon source needed no change against the real SDP headers. The first
+   real build did find three build-system defects, fixed 2026-12-16: strict
+   `-std=c++17` hid `SIGEV_PULSE_INIT`/`clock_gettime` (QNX builds now use
+   `-std=gnu++17`), the toolchain file lacked the `.exe` suffix on a Windows host,
+   and it never set the QNX archiver. What compiling cannot show, and what is
+   still unverified until section 2 or 3 runs:
    - If `slog2info` shows no `servort:` lines, `slog2f(NULL, ...)` has no default
      buffer: add `slog2_register(...)` + `slog2_set_default_buffer(...)` in `main()`.
 

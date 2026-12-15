@@ -1,0 +1,2 @@
+e4ebd55278553f664cacab2719d1f4fc15e5edf03993b4e4b14189c5af1e6ac8  qnx8-x86_64/qnx_rt_daemon  20688 bytes
+b52c7a583368aadc2ab15f3c9c8f1e21da5b3851258dc6a0a29e6709361a4306  qnx8-aarch64le/qnx_rt_daemon  21320 bytes
