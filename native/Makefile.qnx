@@ -1,0 +1,37 @@
+# Direct qcc build of the QNX 8.0 daemon (no CMake required).
+# Prerequisite: source qnxsdp-env.sh from the QNX SDP 8.0 installation so that
+# qcc, QNX_HOST and QNX_TARGET are on PATH/in the environment.
+#
+#   make -f Makefile.qnx aarch64le   # Raspberry Pi 5
+#   make -f Makefile.qnx x86_64      # QNX Everywhere QEMU
+#   make -f Makefile.qnx all
+#
+# QNX keeps pthread/rt/dl inside libc: never pass -lpthread/-lrt/-ldl.
+# The only extra library is -lslog2 for fault audit logging.
+# qcc treats input as C by default; -lang-c++ selects C++ mode and is needed
+# at link time for C++ exceptions/runtime (QNX 8.0 qcc reference).
+
+QCC ?= qcc
+CORE_SRC := core/pid_controller.cpp core/safety_watchdog.cpp core/plant_model.cpp
+DAEMON_SRC := platform/qnx8/qnx_rt_daemon.cpp
+WARNFLAGS := -Wall -Wextra -Wpedantic
+CPPFLAGS := -lang-c++ -Icore -std=c++17 -O2
+
+.PHONY: all aarch64le x86_64 clean
+
+all: aarch64le x86_64
+
+aarch64le:
+	mkdir -p build/qnx8-aarch64le
+	$(QCC) -Vgcc_ntoaarch64le $(WARNFLAGS) $(CPPFLAGS) \
+		$(CORE_SRC) $(DAEMON_SRC) -lslog2 \
+		-o build/qnx8-aarch64le/qnx_rt_daemon
+
+x86_64:
+	mkdir -p build/qnx8-x86_64
+	$(QCC) -Vgcc_ntox86_64 $(WARNFLAGS) $(CPPFLAGS) \
+		$(CORE_SRC) $(DAEMON_SRC) -lslog2 \
+		-o build/qnx8-x86_64/qnx_rt_daemon
+
+clean:
+	rm -rf build/qnx8-aarch64le build/qnx8-x86_64

@@ -1,0 +1,37 @@
+# Environment
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Build artifacts
+dist/
+*.egg-info/
+native/build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.env.*
+!.env.example
+*keypair*
+*.key
+*.pem
+
+# agent session state
+.omc/
+.claude-flow/
+
+# generated reports
+reports/
+
+# build output
+build/
+target/
+*.so
+
+# dependencies / test output
+node_modules/
+coverage/
